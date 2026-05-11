@@ -139,20 +139,21 @@ class PretrainTrainer:
 
         batch_size = pcfg.get("batch_size", 64)
         num_workers = self.config.get("num_workers", 4)
+        prefetch_factor = pcfg.get("prefetch_factor", 4)
 
         self.train_loader = DataLoader(
             train_dataset, batch_size=batch_size,
             shuffle=True, num_workers=num_workers,
             collate_fn=pretrain_collate_fn, pin_memory=True, drop_last=True,
             persistent_workers=num_workers > 0,
-            prefetch_factor=4 if num_workers > 0 else None,
+            prefetch_factor=prefetch_factor if num_workers > 0 else None,
         )
         self.val_loader = DataLoader(
             val_dataset, batch_size=batch_size,
             shuffle=False, num_workers=num_workers,
             collate_fn=pretrain_collate_fn, pin_memory=True,
             persistent_workers=num_workers > 0,
-            prefetch_factor=4 if num_workers > 0 else None,
+            prefetch_factor=prefetch_factor if num_workers > 0 else None,
         )
 
         print(f"Pretrain dataset: train={len(train_dataset)}, val={len(val_dataset)}")
@@ -194,6 +195,7 @@ class PretrainTrainer:
             prediction_type=diff_cfg["prediction_type"],
             cfg_dropout=diff_cfg["cfg_dropout"],
             pred_x0_clamp=diff_cfg.get("pred_x0_clamp", 5.0),
+            cosine_s=diff_cfg.get("cosine_s", 0.008),
         ).to(self.device)
 
         loss_cfg = self.config["training"]["loss"]
@@ -202,6 +204,8 @@ class PretrainTrainer:
             w_vel=loss_cfg["velocity"],
             w_bone=loss_cfg["bone_length"],
             w_pos=loss_cfg["position"],
+            hand_weight=loss_cfg.get("hand_weight", 2.0),
+            face_weight=loss_cfg.get("face_weight", 1.5),
         )
 
         # EMA
@@ -232,7 +236,7 @@ class PretrainTrainer:
         self.scheduler = CosineAnnealingLR(
             self.optimizer,
             T_max=self.num_epochs - self.warmup_epochs,
-            eta_min=1e-6,
+            eta_min=pcfg.get("lr_eta_min", 1e-6),
         )
 
     def _compute_param_norm(self):

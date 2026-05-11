@@ -37,7 +37,8 @@ class GaussianDiffusion(nn.Module):
                  beta_schedule: str = "cosine",
                  prediction_type: str = "x0",
                  cfg_dropout: float = 0.1,
-                 pred_x0_clamp: float | None = 5.0):
+                 pred_x0_clamp: float | None = 5.0,
+                 cosine_s: float = 0.008):
         super().__init__()
 
         self.num_timesteps = num_timesteps
@@ -51,7 +52,7 @@ class GaussianDiffusion(nn.Module):
 
         # Compute schedule
         if beta_schedule == "cosine":
-            betas = cosine_beta_schedule(num_timesteps)
+            betas = cosine_beta_schedule(num_timesteps, s=cosine_s)
         else:
             betas = linear_beta_schedule(num_timesteps)
 

@@ -15,6 +15,8 @@ pretrain:
   ema_decay: 0.9999
   log_every: 100
   num_t_buckets: 10
+  lr_eta_min: 1.0e-6
+  prefetch_factor: 4
 
 model:
   text_encoder:
@@ -42,6 +44,7 @@ model:
     cfg_dropout: 0.1
     cfg_scale: 2.5
     pred_x0_clamp: 5.0
+    cosine_s: 0.008
 
   decoder:
     upper_body_joints: 13
@@ -56,6 +59,8 @@ training:
     velocity: 0.5
     bone_length: 0.2
     position: 1.0
+    hand_weight: 2.0
+    face_weight: 1.5
 
 seed: 42
 device: "cuda"
