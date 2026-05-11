@@ -1,0 +1,63 @@
+data:
+  total_joints: 75
+  bone_repr_dim: 4
+
+pretrain:
+  data_root: pretrained_model/motionx_dataset
+  max_frames: 200
+  batch_size: 4
+  accumulation_steps: 1
+  num_epochs: 1
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  warmup_epochs: 5
+  grad_clip: 1.0
+  ema_decay: 0.9999
+  log_every: 100
+  num_t_buckets: 10
+
+model:
+  text_encoder:
+    clip_model: "openai/clip-vit-base-patch32"
+    xlmr_model: "xlm-roberta-base"
+    text_dim: 512
+    freeze_clip: true
+    freeze_xlmr: false
+
+  transformer:
+    d_model: 512
+    nhead: 8
+    num_decoder_layers: 6
+    dim_feedforward: 2048
+    dropout: 0.1
+
+  gnn:
+    hidden_dim: 256
+    num_layers: 2
+
+  diffusion:
+    num_timesteps: 1000
+    beta_schedule: "cosine"
+    prediction_type: "x0"
+    cfg_dropout: 0.1
+    cfg_scale: 2.5
+    pred_x0_clamp: 5.0
+
+  decoder:
+    upper_body_joints: 13
+    left_hand_joints: 21
+    right_hand_joints: 21
+    face_joints: 20
+    head_dim: 256
+
+training:
+  loss:
+    reconstruction: 1.0
+    velocity: 0.5
+    bone_length: 0.2
+    position: 1.0
+
+seed: 42
+device: "cuda"
+num_workers: 4
+save_dir: "checkpoints"
